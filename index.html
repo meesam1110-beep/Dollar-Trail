@@ -140,6 +140,9 @@ a{color:inherit}
   .itemhead .pr{font-size:30px}
 }
 .kick{text-align:center;font:700 12px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-top:12px}
+#act1,#act2,#act3{position:relative}
+.skip{position:absolute;right:0;top:-10px;min-height:36px;padding:0 4px 0 12px;font:600 14px/36px var(--sans);color:var(--mut);z-index:3}
+.skip.sure{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .ask{text-align:center;font:600 16px/1.3 var(--sans);margin:6px 0 2px;text-wrap:balance}
 .ask:focus{outline:none}
 .sub{text-align:center;font:400 14px/1.35 var(--sans);color:var(--mut);margin:0 0 8px}
@@ -500,6 +503,7 @@ body.locked{overflow:hidden}
     <div class="itemhead" id="itemhead"></div>
 
     <div id="act1">
+      <button class="skip" type="button" data-skip="1">Skip <span aria-hidden="true">›</span></button>
       <h2 class="kick">Rank it</h2>
       <p class="ask" tabindex="-1" id="ask1"></p>
       <p class="sub" id="sub1">Drag into order. You get one check.</p>
@@ -512,6 +516,7 @@ body.locked{overflow:hidden}
     </div>
 
     <div id="act2" hidden>
+      <button class="skip" type="button" data-skip="2">Skip <span aria-hidden="true">›</span></button>
       <h2 class="kick">Size it</h2>
       <p class="ask" tabindex="-1" id="ask2"></p>
       <p class="sub" id="sub2"></p>
@@ -533,6 +538,7 @@ body.locked{overflow:hidden}
     </div>
 
     <div id="act3" hidden>
+      <button class="skip" type="button" data-skip="3">Skip <span aria-hidden="true">›</span></button>
       <h2 class="kick">Make the call</h2>
       <p class="ask" tabindex="-1" id="ask3"></p>
       <p class="sub" id="sub3"></p>
@@ -580,6 +586,7 @@ body.locked{overflow:hidden}
   <p>Guess one slice in dollars. You have 6 guesses. Within about 3% wins; small slices get a wider window.</p>
   <h4>3. Make the call</h4>
   <p>Read a real move by a company (or artist) linked to today’s item. Pick what happened next. You get two picks.</p>
+  <p>Stuck? Tap Skip at the top right to move on. You get 0 points for that step.</p>
   <p>Miss a day? Use a streak shield to play it from Play past days and keep your streak. You earn one every 7 days in a row.</p>
   <p>Scoring: Rank up to 50 (10 per right spot, 4 if one off), Size up to 30 (fewer guesses, more points), Call 20 on the first pick or 8 on the second.</p>
   <p>Your score sets your title: Intern, Analyst (40+), Associate (60+), Managing Director (75+) or Partner (90+).</p>
@@ -806,7 +813,7 @@ function startPuzzle(i,opt){
   if(!storeOk)warnStore();
   if(S.act===1||(S.act===2&&S.r1&&!S.a2))enterAct1();else if(S.act===2||!S.a3)enterAct2();else enterAct3();
 }
-function setActs(n){[...$('prog').children].forEach((x,k)=>x.classList.toggle('on',k<n));['act1','act2','act3'].forEach((a,k)=>$(a).hidden=k+1!==n)}
+function setActs(n){[...$('prog').children].forEach((x,k)=>x.classList.toggle('on',k<n));['act1','act2','act3'].forEach((a,k)=>$(a).hidden=k+1!==n);skipReset();skipShow()}
 
 /* boards: one sortable list for Act 1 and Act 3. Drag (pointer events), tap two to swap, keyboard */
 const GRIP='<svg class="grip" viewBox="0 0 16 20" aria-hidden="true"><circle cx="5" cy="4" r="1.7" fill="currentColor"/><circle cx="11" cy="4" r="1.7" fill="currentColor"/><circle cx="5" cy="10" r="1.7" fill="currentColor"/><circle cx="11" cy="10" r="1.7" fill="currentColor"/><circle cx="5" cy="16" r="1.7" fill="currentColor"/><circle cx="11" cy="16" r="1.7" fill="currentColor"/></svg>';
@@ -959,7 +966,7 @@ function sub1(txt){const e=$('sub1'),first=!store.get('hint:drag',false);
 function enterAct1(){setActs(1);$('ask1').textContent=`Who gets the most of your ${money(cur.price,cur.cur)}?`;S.tip=false;
   if(S.r1){reveal1(false);fitSoon();return}
   B1.render();sub1();updCheck();coach();fitSoon()}
-function updCheck(){const b=$('check');if(S&&S.r1){b.textContent='Next: size it';b.disabled=!!S.busy}else{b.textContent='Check order';b.disabled=!S.dirty}}
+function updCheck(){skipShow();const b=$('check');if(S&&S.r1){b.textContent='Next: size it';b.disabled=!!S.busy}else{b.textContent='Check order';b.disabled=!S.dirty}}
 /* after the one check: every tile keeps its colour and slides to its real spot */
 function reveal1(anim){const R1=S.r1,n=R1.o.length,at={};R1.o.forEach((x,pos)=>at[x]={s:R1.st[pos],was:pos});
   const old={};if(anim)B1.tiles().forEach((t,pos)=>{old[R1.o[pos]]=t.getBoundingClientRect().top});
@@ -1080,7 +1087,7 @@ function guess(){
   play(b);buzz(8);drawRange();save();
   bringUp($('rows').lastElementChild)
 }
-function sized(fresh){const t=ask(),bd=band(),last=S.glog.filter(x=>x&&x.t!=='h').pop(),lost=S.guesses[S.guesses.length-1]!=='ok';
+function sized(fresh){skipReset();skips[1].hidden=true;const t=ask(),bd=band(),last=S.glog.filter(x=>x&&x.t!=='h').pop(),lost=S.guesses[S.guesses.length-1]!=='ok';
   const note=`${lost?'Out of guesses. ':''}The estimate is ${fmtG(t.amt)}. Anything from ${fmtG(bd.lo)} to ${fmtG(bd.hi)} counted.`;
   $('note2').textContent=note;if(fresh)$('live2').textContent=`${last&&!lost?fmtG(Number(last.g)||0)+': got it. ':''}${note}`;
   $('play2').hidden=true;$('done2').hidden=false;try{$('toAct3').focus({preventScroll:true})}catch(e){}
@@ -1107,7 +1114,7 @@ function enterAct3Lever(){setActs(3);$('ask3').textContent=leverAsk();
   focusEl('ask3',true);fitSoon()}
 function mathLines(){return S.lrank.map(k=>{const lv=cur.lever[k],v='+'+money(pc(lv),cur.cur);return typeof lv.math==='string'&&lv.math?`<div><span>${esc(lv.move)}: ${esc(lv.math)}</span><b>= ${v}</b></div>`:`<div><span>${esc(lv.move)}</span><b>${v}</b></div>`}).join('')}
 function done3(anim,msg){
-  B3.render();sub3();$('check3').hidden=true;$('toRes').hidden=false;$('note3').innerHTML=mathLines();
+  skips[2].hidden=true;B3.render();sub3();$('check3').hidden=true;$('toRes').hidden=false;$('note3').innerHTML=mathLines();
   if(anim){B3.tiles().forEach((t,i)=>setTimeout(()=>t.classList.add('win'),i*90));play('win');buzz([20,40,20]);if(msg)toast(msg)}
   try{$('toRes').focus({preventScroll:true})}catch(e){}save()}
 $('check3').onclick=()=>{
@@ -1135,12 +1142,30 @@ $('check3').onclick=()=>{
   save();
 };
 $('toRes').onclick=finish;
+/* skip: move on with no points for that step. First tap asks, second tap skips */
+const skips=[...document.querySelectorAll('[data-skip]')];let skipT=0,skipAt=0;
+function skipReset(){clearTimeout(skipT);skips.forEach(b=>{b.classList.remove('sure');b.innerHTML='Skip <span aria-hidden="true">›</span>'})}
+function skipShow(){if(!S)return;skips[0].hidden=!!S.r1;skips[1].hidden=S.act===3;skips[2].hidden=callOf()?callDone():lsolved()}
+function skipStep(n){
+  if(liveNow())return;
+  if(n===1){if(S.act!==1||S.r1)return;coachOff();S.dirty=false;S.checks=1;S.rows=[S.order.map(()=>sq3('miss')).join('')];S.r1={o:S.order.slice(),st:S.order.map(()=>'miss')};S.act=2;S.a2=true;save();if(S.done)return;enterAct2()}
+  else if(n===2){if(S.act!==2)return;S.guesses.push('cold');S.act=3;S.a3=true;save();if(S.done)return;enterAct3()}
+  else{if(S.act!==3)return;const c=callOf();
+    if(c){if(callDone())return;S.cpicks=c.opts.map((_,i)=>i).filter(i=>i!==c.ans).slice(0,2)}
+    else{if(lsolved())return;S.lchecks=3;S.lorder=S.lorder.map((_,k)=>k);S.llock=S.lorder.map(()=>true);S.lnear=new Set();S.lrev=true;if(!S.lrows.length)S.lrows=['⬜']}
+    save();if(!S.done)finish();return}
+  toast('Skipped',1200)}
+skips.forEach(b=>b.onclick=()=>{
+  if(!S||S.busy||S.done)return;const t=now();
+  if(!b.classList.contains('sure')){skipReset();b.classList.add('sure');b.textContent='Skip? 0 points';skipAt=t;skipT=setTimeout(skipReset,3500);return}
+  if(t-skipAt<350)return;
+  skipReset();play('tap');skipStep(+b.dataset.skip)});
 /* act 3: make the call. Two picks; the real move and what happened show after */
 const CPTS={1:20,2:8};
 function callOf(){return cur&&cur.call}
 function callDone(){const c=callOf(),k=S&&S.cpicks||[];return !!c&&(k.includes(c.ans)||k.length>=2)}
 function callScore(){const c=callOf(),k=S.cpicks||[];return k[0]===c.ans?1:k[1]===c.ans?2:3}
-function drawCalls(fresh){const c=callOf(),k=S.cpicks||[],done=callDone(),C=$('calls');C.innerHTML='';
+function drawCalls(fresh){skips[2].hidden=callDone();const c=callOf(),k=S.cpicks||[],done=callDone(),C=$('calls');C.innerHTML='';
   c.opts.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.className='call';b.dataset.i=i;
     const picked=k.includes(i),right=i===c.ans;let mk='',st='';
     if(picked&&right){b.classList.add('yes');mk='✓';st=', what happened'}else if(picked){b.classList.add('no');mk='✗';st=', not what happened'}else if(done&&right){b.classList.add('was');mk='✓';st=', what happened'}
