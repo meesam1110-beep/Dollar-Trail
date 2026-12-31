@@ -77,7 +77,7 @@ a{color:inherit}
 .flap.go .fb{animation:fbot .26s .26s ease-out forwards}
 @keyframes ftop{to{transform:rotateX(-90deg)}}
 @keyframes fbot{from{transform:rotateX(90deg)}to{transform:rotateX(0)}}
-.cdwhen{margin-top:12px;font:400 17px/1.3 var(--serif)}
+.cdwhen{margin-top:12px;font:700 16px/1.3 var(--sans)}
 .cdtease{display:flex;align-items:center;gap:10px;margin-top:14px;padding:8px 14px 8px 8px;border-radius:12px;background:#f4f3ee;text-align:left}
 .cdtease .mys{position:relative;width:42px;height:42px;border-radius:10px;background:var(--splash);display:grid;place-items:center;flex:none}
 .cdtease .mys svg{width:34px;height:34px;filter:brightness(0);opacity:.82}
@@ -695,7 +695,7 @@ const mem=Object.create(null);let storeOk=true,storeWarned=false;
 function warnStore(){if(storeWarned)return;storeWarned=true;toast('You can play, but your progress won’t save in this browser.',3600)}
 function storeFail(){storeOk=false;if(booted)warnStore()}
 const store={
-  get(k,d){if(k in mem){const v=mem[k];return v===undefined?d:JSON.parse(v)}try{const v=localStorage.getItem('dt:'+k);return v==null?d:JSON.parse(v)}catch(e){if(e&&e.name!=='SyntaxError')storeFail();return d}},
+  get(k,d){if(k in mem){const v=mem[k];return v===undefined?d:JSON.parse(v)}try{const v=localStorage.getItem('dt:'+k);if(v==null)return d;const x=JSON.parse(v);return d&&typeof d==='object'&&!Array.isArray(d)&&(!x||typeof x!=='object'||Array.isArray(x))?d:x}catch(e){if(e&&e.name!=='SyntaxError')storeFail();return d}},
   set(k,v){const s=JSON.stringify(v);try{localStorage.setItem('dt:'+k,s);delete mem[k]}catch(e){mem[k]=s;storeFail()}},
   del(k){try{localStorage.removeItem('dt:'+k);delete mem[k]}catch(e){mem[k]=undefined;storeFail()}}};
 let booted=false;
@@ -1021,7 +1021,7 @@ function hintFor(stage){const[f1,f2]=hintSeed();if(stage===5)return f2?hintRange
 function fmtG(v){return money(v,cur.cur,whole())}
 function cs(){return cur.cur==='USD'?'US$':'$'}
 function typedVal(){if(!S.typed)return null;const n=parseFloat(S.typed);return isNaN(n)?null:n}
-function drawDisp(){const d=$('disp');if(!S.typed){d.classList.add('empty');d.textContent=cs()+'0'}else{d.classList.remove('empty');d.textContent=cs()+S.typed}$('keys').querySelector('.go').disabled=typedVal()==null}
+function drawDisp(){const d=$('disp');if(!S.typed){d.classList.add('empty');d.textContent=cs()+'0'}else{d.classList.remove('empty');d.textContent=cs()+S.typed}const go=$('keys').querySelector('.go');if(go)go.disabled=typedVal()==null}
 function drawRange(){$('range').textContent=`Between ${fmtG(S.lo)} and ${fmtG(S.hi)}`}
 function drawDots(){$('dots').innerHTML=Array.from({length:6},(_,k)=>`<i class="${k<S.guesses.length?'on':''}"></i>`).join('')}
 function shakeDisp(){$('disp').classList.add('shake');setTimeout(()=>$('disp').classList.remove('shake'),520)}
@@ -1311,7 +1311,7 @@ function flapHTML(){return '<span class="flap"><span class="h t"><span></span></
 function setFlap(f,v,anim){const sp=f.querySelectorAll('.h>span'),cur=f.dataset.v;if(cur===v)return;f.dataset.v=v;
   if(!anim||cur==null||reduced){sp.forEach(x=>x.textContent=v);return}
   sp[0].textContent=v;sp[1].textContent=cur;sp[2].textContent=cur;sp[3].textContent=v;f.classList.remove('go');void f.offsetWidth;f.classList.add('go');
-  clearTimeout(f._t);f._t=setTimeout(()=>{sp[1].textContent=v;f.classList.remove('go')},560)}
+  clearTimeout(f._t);f._t=setTimeout(()=>{sp.forEach(x=>x.textContent=v);f.classList.remove('go')},560)}
 function drawCd(anim){const row=$('cdRow');let s=launchIn();const d=Math.floor(s/86400);
   const parts=d>0?[[d,'Days'],[Math.floor(s%86400/3600),'Hours'],[Math.floor(s%3600/60),'Min']]:[[Math.floor(s/3600),'Hours'],[Math.floor(s%3600/60),'Min'],[s%60,'Sec']];
   const key=parts.map(x=>x[1]).join();
