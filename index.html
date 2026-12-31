@@ -140,9 +140,16 @@ a{color:inherit}
   .itemhead .pr{font-size:30px}
 }
 .kick{text-align:center;font:700 12px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-top:12px}
-#act1,#act2,#act3{position:relative}
-.skip{position:absolute;right:0;top:-10px;min-height:36px;padding:0 4px 0 12px;font:600 14px/36px var(--sans);color:var(--mut);z-index:3}
-.skip.sure{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.skip{position:absolute;right:0;height:30px;padding:0 11px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--mut);font:700 12px/1 var(--sans);cursor:pointer;-webkit-tap-highlight-color:transparent;z-index:2}
+.skip:hover{color:var(--ink2);border-color:#bdbdb6}
+.skip.sure{color:#fff;background:var(--ink2);border-color:var(--ink2)}
+.skip:focus-visible{outline:2px solid #367a49;outline-offset:2px}
+#act1 .actions{position:relative}
+#skip1{top:50%;transform:translateY(-50%)}
+#play2{position:relative}
+#skip2{top:5px}
+.skiprow{display:flex;justify-content:flex-end;margin-top:8px}
+.skiprow .skip{position:static}
 .ask{text-align:center;font:600 16px/1.3 var(--sans);margin:6px 0 2px;text-wrap:balance}
 .ask:focus{outline:none}
 .sub{text-align:center;font:400 14px/1.35 var(--sans);color:var(--mut);margin:0 0 8px}
@@ -319,6 +326,7 @@ a{color:inherit}
 .tpips i.here{background:var(--ok)}
 .t0~.tpips i.here{background:#9c9b94}.t4~.tpips i.here{background:#c99a2e}
 .tnext{margin-top:6px;font-size:13px;color:var(--mut)}
+.savepic{display:block;margin:8px auto 0;background:none;border:0;padding:6px 10px;font:600 13px/1 var(--sans);color:var(--mut);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .tbd{display:grid;grid-template-columns:auto auto auto;justify-content:center;gap:3px 12px;margin:10px auto 0;align-items:center}
 .tbd .bl{font:700 11px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--mut);text-align:left}
 .tbd .bs{font-size:13px;line-height:1.2;letter-spacing:1px;text-align:left;min-width:96px}
@@ -503,27 +511,25 @@ body.locked{overflow:hidden}
     <div class="itemhead" id="itemhead"></div>
 
     <div id="act1">
-      <button class="skip" type="button" data-skip="1">Skip <span aria-hidden="true">›</span></button>
       <h2 class="kick">Rank it</h2>
       <p class="ask" tabindex="-1" id="ask1"></p>
-      <p class="sub" id="sub1">Drag into order. You get one check.</p>
+      <p class="sub" id="sub1">Drag into order. You get 3 checks.</p>
       <div class="edge" aria-hidden="true"><span>Most $ ▲</span></div>
       <ol class="board sortable" id="ladder" aria-label="Who gets paid, most money first" aria-describedby="dragHelp"></ol>
       <div class="edge b" aria-hidden="true"><span>Least $ ▼</span></div>
       <p class="sr" id="dragHelp">To move a tile with a keyboard, press Space to pick it up, use the up and down arrows, then press Space to drop it. Or tap two tiles to swap them.</p>
-      <div class="actions"><button class="pill" id="check">Check order</button></div>
+      <div class="actions"><button class="pill" id="check">Check order</button><button class="skip" type="button" id="skip1" data-skip="1" aria-label="Skip this step. You get 0 points for it and see the real order.">Skip ›</button></div>
       <p class="sr" id="live1" aria-live="assertive"></p>
     </div>
 
     <div id="act2" hidden>
-      <button class="skip" type="button" data-skip="2">Skip <span aria-hidden="true">›</span></button>
       <h2 class="kick">Size it</h2>
       <p class="ask" tabindex="-1" id="ask2"></p>
       <p class="sub" id="sub2"></p>
       <div class="rows" id="rows"></div>
       <p class="sr" id="live2" aria-live="polite"></p>
       <div class="pad">
-        <div id="play2">
+        <div id="play2"><button class="skip" type="button" id="skip2" data-skip="2" aria-label="Skip this step. You get 0 points for it and see the answer.">Skip ›</button>
           <div class="display empty" id="disp"></div>
           <div class="dots" id="dots" aria-hidden="true"></div>
           <div class="range" id="range"></div>
@@ -538,11 +544,10 @@ body.locked{overflow:hidden}
     </div>
 
     <div id="act3" hidden>
-      <button class="skip" type="button" data-skip="3">Skip <span aria-hidden="true">›</span></button>
       <h2 class="kick">Make the call</h2>
       <p class="ask" tabindex="-1" id="ask3"></p>
       <p class="sub" id="sub3"></p>
-      <div class="calls" id="calls" role="group" aria-label="Your move"></div>
+      <div class="calls" id="calls" role="group" aria-label="Your move"></div><div class="skiprow" id="skiprow3"><button class="skip" type="button" id="skip3" data-skip="3" aria-label="Skip this step. You get 0 points for it and see what happened.">Skip ›</button></div>
       <div class="cnote" id="note3" aria-live="polite"></div>
       <ol class="board sortable" id="levers" hidden></ol>
       <div class="actions"><button class="pill" id="check3" hidden>Check order</button><button class="pill" id="toRes" hidden>See results</button></div>
@@ -579,16 +584,16 @@ body.locked{overflow:hidden}
   <button class="srow" id="sndRow" aria-pressed="true">Sound <b id="sndState">On</b></button>
   <p class="skick" style="margin-top:14px">Follow one everyday price in three steps.</p>
   <h4>1. Rank it</h4>
-  <p>Drag the five who get paid, most money on top. You get one check.</p>
+  <p>Drag the five who get paid, most money on top. You get 3 checks. Right spots lock green, and yellow means one spot off. After your third check, the real order shows.</p>
   <div class="ex" id="helpEx" aria-hidden="true"></div>
   <p>Green is the right spot. Amber is one spot off. Then the real order slides into place.</p>
   <h4>2. Size it</h4>
   <p>Guess one slice in dollars. You have 6 guesses. Within about 3% wins; small slices get a wider window.</p>
   <h4>3. Make the call</h4>
   <p>Read a real move by a company (or artist) linked to today’s item. Pick what happened next. You get two picks.</p>
-  <p>Stuck? Tap Skip at the top right to move on. You get 0 points for that step.</p>
+  <p>Stuck? Tap Skip twice to move on. You get 0 points for that step and see the answer.</p>
   <p>Miss a day? Use a streak shield to play it from Play past days and keep your streak. You earn one every 7 days in a row.</p>
-  <p>Scoring: Rank up to 50 (10 per right spot, 4 if one off), Size up to 30 (fewer guesses, more points), Call 20 on the first pick or 8 on the second.</p>
+  <p>Scoring: Rank up to 50 (10 per right spot, 4 if one off, minus 6 for each extra check), Size up to 30 (fewer guesses, more points), Call 20 on the first pick or 8 on the second.</p>
   <p>Your score sets your title: Intern, Analyst (40+), Associate (60+), Managing Director (75+) or Partner (90+).</p>
   <p>A new puzzle every day.</p>
   <button class="pill" data-close>Got it</button>
@@ -789,7 +794,7 @@ function freshAct3(){S.cpicks=[];S.lorder=leverStart(cur,S.lacc);S.llock=S.lorde
 function save(){if(!S||!cur||S.done)return;if(S.pre&&!PREVIEW_ON()){liveNow();return}
   /* another tab may have finished this puzzle: never write progress for a finished one */
   const fin=store.get('res',{})[cur.id];if(fin){S.done=true;const p=cur;toast('You finished this one in another tab');later(()=>renderResult(p,fin,false),900);return}
-  store.set('prog:'+cur.id,{v:8,cpicks:S.cpicks||[],r1:S.r1||null,a2:!!S.a2,order:S.order,lock:S.lock,checks:S.checks,rows:S.rows,near:[...S.near],dirty:S.dirty,guesses:S.guesses,glog:S.glog,lo:S.lo,hi:S.hi,hints:S.hints,act:S.act,lorder:S.lorder,llock:S.llock,lnear:[...S.lnear],lchecks:S.lchecks,lrows:S.lrows,lrev:S.lrev,ldirty:S.ldirty,a3:!!S.a3,daily:S.daily,saved:!!S.saved})}
+  store.set('prog:'+cur.id,{v:8,cpicks:S.cpicks||[],r1:S.r1||null,a2:!!S.a2,order:S.order,lock:S.lock,checks:S.checks,rows:S.rows,near:[...S.near],dirty:S.dirty,guesses:S.guesses,glog:S.glog,lo:S.lo,hi:S.hi,hints:S.hints,act:S.act,lorder:S.lorder,llock:S.llock,lnear:[...S.lnear],lchecks:S.lchecks,lrows:S.lrows,lrev:S.lrev,ldirty:S.ldirty,a3:!!S.a3,sk3:!!S.sk3,daily:S.daily,saved:!!S.saved})}
 function startPuzzle(i,opt){
   if(liveNow())return;
   cur=P[i];const acc=accepted(cur),n=cur.slices.length,prog=store.get('prog:'+cur.id,null);
@@ -800,7 +805,7 @@ function startPuzzle(i,opt){
     if(S.act>=2&&!S.r1)S.act=1;
     if(v6&&S.act>=2){S.guesses=arr(prog.guesses,[]);S.glog=arr(prog.glog,[]);S.lo=isFinite(prog.lo)?Number(prog.lo):0;S.hi=isFinite(prog.hi)&&prog.hi!==null?Number(prog.hi):cur.price;S.hints=Number(prog.hints)||0}
     else{if(S.act>=2)S.act=2;S.guesses=[];S.glog=[];S.lo=0;S.hi=cur.price;S.hints=0}
-    freshAct3();if(S.act===3)S.cpicks=arr(prog.cpicks,[]).map(Number).filter(x=>x>=0&&x<3).slice(0,2);
+    freshAct3();if(S.act===3)S.cpicks=arr(prog.cpicks,[]).map(Number).filter(x=>x>=0&&x<3).slice(0,2);S.sk3=S.act===3&&prog.sk3===true&&S.cpicks.length<2;
     if(v6&&S.act===3&&isPerm(prog.lorder,cur.lever.length)){S.lorder=prog.lorder.map(Number);S.llock=arr(prog.llock,[]).length===cur.lever.length?prog.llock.map(Boolean):S.lorder.map(()=>false);S.lnear=new Set(arr(prog.lnear,[]));S.lchecks=Number(prog.lchecks)||0;S.lrows=arr(prog.lrows,[]);S.lrev=!!prog.lrev;S.ldirty=prog.ldirty!==false}
   }else{
     const r=rng(9973*(cur.n+11));let o;do{o=[...Array(n).keys()];for(let k=o.length-1;k>0;k--){const j=Math.floor(r()*(k+1));[o[k],o[j]]=[o[j],o[k]]}}while(o.some((si,pos)=>acc[pos].has(si)));
@@ -960,8 +965,9 @@ const B1=makeBoard({L:$('ladder'),live:$('live1'),order:()=>S.order,setOrder:a=>
   onSel:on=>sub1(on?'Now tap where it goes.':null),coachOff,
   onCommit:(pos,quiet)=>{S.dirty=true;S.tip=false;updCheck();if(!quiet){play('swap');buzz(10)}sub1();save()}});
 sortable(B1);
+const RTRIES=3;
 function sub1(txt){const e=$('sub1'),first=!store.get('hint:drag',false);
-  e.textContent=txt||(S&&S.r1?'Here’s the real order. Your spot is on the right.':first&&reduced?'Drag the tiles up or down. Most money on top. You get one check.':'Drag into order. You get one check.');
+  const left=RTRIES-((S&&S.checks)||0);e.textContent=txt||(S&&S.r1?(S.r1.st[0]==='skip'?'Skipped. Here’s the real order.':'Here’s the real order. Your spot is on the right.'):S&&S.checks?`Green ones are locked. ${left} ${left===1?'check':'checks'} left.`:first&&reduced?'Drag the tiles up or down. Most money on top. You get 3 checks.':'Drag into order. You get 3 checks.');
   e.classList.toggle('b',first||reduced)}
 function enterAct1(){setActs(1);$('ask1').textContent=`Who gets the most of your ${money(cur.price,cur.cur)}?`;S.tip=false;
   if(S.r1){reveal1(false);fitSoon();return}
@@ -972,9 +978,9 @@ function reveal1(anim){const R1=S.r1,n=R1.o.length,at={};R1.o.forEach((x,pos)=>a
   const old={};if(anim)B1.tiles().forEach((t,pos)=>{old[R1.o[pos]]=t.getBoundingClientRect().top});
   S.order=[...Array(n).keys()];S.lock=S.order.map(()=>true);S.near=new Set();B1.render();
   const tiles=B1.tiles();
-  tiles.forEach((t,pos)=>{const o=at[pos]||{s:'miss',was:pos},m=t.querySelector('.m'),it=cur.slices[pos];
-    t.classList.remove('ok');t.classList.add('done','r-'+o.s);
-    if(m){m.className='m'+(o.s==='ok'?'':' was');m.textContent=o.s==='ok'?'✓':`You: ${o.was+1}`}
+  tiles.forEach((t,pos)=>{const o=at[pos]||{s:'miss',was:pos},m=t.querySelector('.m'),it=cur.slices[pos],sk=o.s==='skip';
+    t.classList.remove('ok');t.classList.add('done','r-'+(sk?'miss':o.s));
+    if(m){m.className='m'+(o.s==='ok'?'':' was');m.textContent=o.s==='ok'?'✓':sk?'':`You: ${o.was+1}`}
     t.setAttribute('aria-label',`${it.who}, spot ${pos+1}. ${o.s==='ok'?'You had it right.':`You had it in spot ${o.was+1}.`}`);
     if(anim&&old[pos]!=null){const dy=old[pos]-t.getBoundingClientRect().top;if(Math.abs(dy)>1){t.style.transition='none';t.style.transform=`translateY(${dy}px)`;t.classList.add('mover')}}});
   sub1();updCheck();
@@ -984,18 +990,21 @@ function reveal1(anim){const R1=S.r1,n=R1.o.length,at={};R1.o.forEach((x,pos)=>a
   later(()=>{tiles.forEach(t=>{t.style.transition='';t.classList.remove('mover')});S.busy=false;updCheck();try{$('check').focus({preventScroll:true})}catch(e){}},reduced?0:1500)}
 $('check').onclick=()=>{
   if(S&&S.r1&&!S.busy&&!S.done){play('tap');S.a2=true;save();enterAct2();return}
-  if(!S||!S.dirty||S.act!==1||S.busy)return;if(liveNow())return;
-  const pg=store.get('prog:'+cur.id,null);if(pg&&pg.r1&&Number(pg.v)>=8&&isPerm(pg.r1.o,cur.slices.length)){S.r1={o:pg.r1.o.map(Number),st:pg.r1.st.map(String)};S.act=2;S.checks=1;S.rows=Array.isArray(pg.rows)?pg.rows:S.rows;toast('You already checked this one');reveal1(false);return}
+  if(!S||!S.dirty||S.act!==1||S.busy||S.r1)return;if(liveNow())return;
+  /* another tab may have used a check: carry on from its state, never hand out an extra check */
+  const pg=store.get('prog:'+cur.id,null);if(pg&&Number(pg.v)>=8&&((Number(pg.checks)||0)>S.checks||(pg.r1&&!S.r1))){toast('You already checked this in another tab');startPuzzle(S.i,{saved:S.saved});return}
   ctx();coachOff();store.set('hint:drag',true);S.dirty=false;S.busy=true;$('check').disabled=true;
-  const S0=S,ord=S.order.slice();
+  const S0=S,ord=S.order.slice(),n=ord.length;
   const{st}=runCheck(B1,S.acc,(st)=>{if(S!==S0)return;S.busy=false;
     const good=st.filter(x=>x==='ok').length;
-    if(good===st.length){B1.tiles().forEach((t,i)=>setTimeout(()=>t.classList.add('win'),i*90));play('win');buzz([20,40,20])}
+    if(good===n){B1.tiles().forEach((t,i)=>setTimeout(()=>t.classList.add('win'),i*90));play('win');buzz([20,40,20])}
     else if(good>=3)play('lock');else if(good>=1||st.includes('near'))play('near');else play('miss');
-    toast(good===st.length?'Perfect order':`${good} of ${st.length} in the right spot`,1800);
-    reveal1(true)});
-  /* saved the moment Check is tapped, so leaving during the flip can't buy a second try */
-  S.checks=1;S.rows=[st.map(sq3).join('')];S.r1={o:ord,st};S.act=2;S.a2=false;
+    if(S.r1){toast(good===n?'Perfect order':`${good} of ${n} in the right spot`,1800);reveal1(true)}
+    else{const left=RTRIES-S.checks;toast(`${good} of ${n} right. ${left} ${left===1?'check':'checks'} left`,2000);B1.render();sub1();updCheck();fitSoon()}});
+  /* saved the moment Check is tapped, so leaving during the flip can't buy an extra check */
+  S.checks=(S.checks||0)+1;S.rows=S.rows.concat(st.map(sq3).join(''));
+  st.forEach((x,pos)=>{if(x==='ok')S.lock[pos]=true});S.near=new Set(ord.filter((x,pos)=>st[pos]==='near'));
+  if(st.every(x=>x==='ok')||S.checks>=RTRIES){S.r1={o:ord,st};S.act=2;S.a2=false}
   save();
 };
 
@@ -1087,8 +1096,8 @@ function guess(){
   play(b);buzz(8);drawRange();save();
   bringUp($('rows').lastElementChild)
 }
-function sized(fresh){skipReset();skips[1].hidden=true;const t=ask(),bd=band(),last=S.glog.filter(x=>x&&x.t!=='h').pop(),lost=S.guesses[S.guesses.length-1]!=='ok';
-  const note=`${lost?'Out of guesses. ':''}The estimate is ${fmtG(t.amt)}. Anything from ${fmtG(bd.lo)} to ${fmtG(bd.hi)} counted.`;
+function sized(fresh){skipReset();skips[1].hidden=true;const skipped=S.guesses[S.guesses.length-1]==='skip';const t=ask(),bd=band(),last=S.glog.filter(x=>x&&x.t!=='h').pop(),lost=S.guesses[S.guesses.length-1]!=='ok';
+  const note=`${skipped?'Skipped. ':lost?'Out of guesses. ':''}The estimate is ${fmtG(t.amt)}. Anything from ${fmtG(bd.lo)} to ${fmtG(bd.hi)} counted.`;
   $('note2').textContent=note;if(fresh)$('live2').textContent=`${last&&!lost?fmtG(Number(last.g)||0)+': got it. ':''}${note}`;
   $('play2').hidden=true;$('done2').hidden=false;try{$('toAct3').focus({preventScroll:true})}catch(e){}
   bringUp($('toAct3'))}
@@ -1114,7 +1123,7 @@ function enterAct3Lever(){setActs(3);$('ask3').textContent=leverAsk();
   focusEl('ask3',true);fitSoon()}
 function mathLines(){return S.lrank.map(k=>{const lv=cur.lever[k],v='+'+money(pc(lv),cur.cur);return typeof lv.math==='string'&&lv.math?`<div><span>${esc(lv.move)}: ${esc(lv.math)}</span><b>= ${v}</b></div>`:`<div><span>${esc(lv.move)}</span><b>${v}</b></div>`}).join('')}
 function done3(anim,msg){
-  skips[2].hidden=true;B3.render();sub3();$('check3').hidden=true;$('toRes').hidden=false;$('note3').innerHTML=mathLines();
+  $('skiprow3').hidden=true;B3.render();sub3();$('check3').hidden=true;$('toRes').hidden=false;$('note3').innerHTML=mathLines();
   if(anim){B3.tiles().forEach((t,i)=>setTimeout(()=>t.classList.add('win'),i*90));play('win');buzz([20,40,20]);if(msg)toast(msg)}
   try{$('toRes').focus({preventScroll:true})}catch(e){}save()}
 $('check3').onclick=()=>{
@@ -1144,28 +1153,24 @@ $('check3').onclick=()=>{
 $('toRes').onclick=finish;
 /* skip: move on with no points for that step. First tap asks, second tap skips */
 const skips=[...document.querySelectorAll('[data-skip]')];let skipT=0,skipAt=0;
-function skipReset(){clearTimeout(skipT);skips.forEach(b=>{b.classList.remove('sure');b.innerHTML='Skip <span aria-hidden="true">›</span>'})}
-function skipShow(){if(!S)return;skips[0].hidden=!!S.r1;skips[1].hidden=S.act===3;skips[2].hidden=callOf()?callDone():lsolved()}
+function skipReset(){clearTimeout(skipT);skips.forEach(b=>b.classList.remove('sure'))}
+function skipShow(){if(!S)return;skips[0].hidden=!!S.r1;skips[1].hidden=S.act===3;$('skiprow3').hidden=callOf()?callDone():true}
 function skipStep(n){
   if(liveNow())return;
-  if(n===1){if(S.act!==1||S.r1)return;coachOff();S.dirty=false;S.checks=1;S.rows=[S.order.map(()=>sq3('miss')).join('')];S.r1={o:S.order.slice(),st:S.order.map(()=>'miss')};S.act=2;S.a2=true;save();if(S.done)return;enterAct2()}
-  else if(n===2){if(S.act!==2)return;S.guesses.push('cold');S.act=3;S.a3=true;save();if(S.done)return;enterAct3()}
-  else{if(S.act!==3)return;const c=callOf();
-    if(c){if(callDone())return;S.cpicks=c.opts.map((_,i)=>i).filter(i=>i!==c.ans).slice(0,2)}
-    else{if(lsolved())return;S.lchecks=3;S.lorder=S.lorder.map((_,k)=>k);S.llock=S.lorder.map(()=>true);S.lnear=new Set();S.lrev=true;if(!S.lrows.length)S.lrows=['⬜']}
-    save();if(!S.done)finish();return}
-  toast('Skipped',1200)}
+  if(n===1){if(S.act!==1||S.r1||S.busy)return;coachOff();S.dirty=false;S.rows=S.rows.concat('⏭');S.r1={o:S.order.slice(),st:S.order.map(()=>'skip')};S.act=2;S.a2=false;save();if(S.done)return;sub1();reveal1(true)}
+  else if(n===2){if(S.act!==2)return;S.guesses.push('skip');S.typed='';S.act=3;S.a3=false;play('miss');save();if(S.done)return;sized(true)}
+  else{if(S.act!==3)return;const c=callOf();if(!c||callDone())return;S.sk3=true;save();play('miss');drawCalls();$('live3').textContent='Skipped. '+c.out;fitSoon();later(()=>{try{$('toRes').focus({preventScroll:true})}catch(e){}bringUp($('toRes'))},250)}}
 skips.forEach(b=>b.onclick=()=>{
   if(!S||S.busy||S.done)return;const t=now();
-  if(!b.classList.contains('sure')){skipReset();b.classList.add('sure');b.textContent='Skip? 0 points';skipAt=t;skipT=setTimeout(skipReset,3500);return}
+  if(!b.classList.contains('sure')){skipReset();b.classList.add('sure');toast('Tap Skip again to skip. You get 0 points for this step.',3200);skipAt=t;skipT=setTimeout(skipReset,3500);return}
   if(t-skipAt<350)return;
   skipReset();play('tap');skipStep(+b.dataset.skip)});
 /* act 3: make the call. Two picks; the real move and what happened show after */
 const CPTS={1:20,2:8};
 function callOf(){return cur&&cur.call}
-function callDone(){const c=callOf(),k=S&&S.cpicks||[];return !!c&&(k.includes(c.ans)||k.length>=2)}
+function callDone(){const c=callOf(),k=S&&S.cpicks||[];return !!c&&(k.includes(c.ans)||k.length>=2||!!(S&&S.sk3))}
 function callScore(){const c=callOf(),k=S.cpicks||[];return k[0]===c.ans?1:k[1]===c.ans?2:3}
-function drawCalls(fresh){skips[2].hidden=callDone();const c=callOf(),k=S.cpicks||[],done=callDone(),C=$('calls');C.innerHTML='';
+function drawCalls(fresh){$('skiprow3').hidden=callDone();const c=callOf(),k=S.cpicks||[],done=callDone(),C=$('calls');C.innerHTML='';
   c.opts.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.className='call';b.dataset.i=i;
     const picked=k.includes(i),right=i===c.ans;let mk='',st='';
     if(picked&&right){b.classList.add('yes');mk='✓';st=', what happened'}else if(picked){b.classList.add('no');mk='✗';st=', not what happened'}else if(done&&right){b.classList.add('was');mk='✓';st=', what happened'}
@@ -1175,7 +1180,7 @@ function drawCalls(fresh){skips[2].hidden=callDone();const c=callOf(),k=S.cpicks
     b.onclick=()=>pickCall(i);C.appendChild(b)});
   const N=$('note3');
   if(done){const u=safeUrl(c.url),got=k.includes(c.ans);
-    N.innerHTML=`<b>${got?(k[0]===c.ans?'Right call':'Got it on the second try'):'What really happened'}</b><p>${esc(c.out)}</p><p class="src">Source: ${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer nofollow">${esc(c.src)}</a>`:esc(c.src)}</p>`;
+    N.innerHTML=`<b>${got?(k[0]===c.ans?'Right call':'Got it on the second try'):S.sk3?'Skipped. Here’s what happened':'What really happened'}</b><p>${esc(c.out)}</p><p class="src">Source: ${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer nofollow">${esc(c.src)}</a>`:esc(c.src)}</p>`;
     $('toRes').hidden=false;$('sub3').textContent='';$('sub3').hidden=true;$('act3').classList.add('cd')}
   else{N.innerHTML='';$('toRes').hidden=true;$('act3').classList.remove('cd');$('sub3').hidden=false;$('sub3').textContent=k.length?'Not what happened. One more pick.':'What happened next? You get two picks.'}}
 function pickCall(i){if(!S||S.act!==3||S.done||callDone()||(S.cpicks||[]).includes(i))return;ctx();const c=callOf();S.cpicks=(S.cpicks||[]).concat(i);save();
@@ -1188,7 +1193,7 @@ function enterAct3(){setActs(3);const c=callOf();if(!c){enterAct3Lever();return}
 /* score, streak, rank */
 const LPTS={1:20,2:12,3:6,4:2};
 function parts(r){const c=Number(r.checks)|0,g=Number(r.guesses)|0,cl=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
-  if(Number(r.v)>=8){const st=Array.isArray(r.st1)?r.st1:[];return[st.reduce((a,x)=>a+(x==='ok'?10:x==='near'?4:0),0),r.won===false?0:cl(30-4*(g-1),10,30),r.cp?(CPTS[r.cp]||0):(LPTS[r.lc]||0)]}
+  if(Number(r.v)>=8){const st=Array.isArray(r.st1)?r.st1:[];return[Math.max(0,st.reduce((a,x)=>a+(x==='ok'?10:x==='near'?4:0),0)-6*(Math.max(1,Number(r.checks)||1)-1)),r.won===false?0:cl(30-4*(g-1),10,30),r.cp?(CPTS[r.cp]||0):(LPTS[r.lc]||0)]}
   if(Number(r.v)>=6)return[cl(50-10*(c-1),10,50),cl(30-4*(g-1),10,30),LPTS[r.lc]||0];
   return[cl(50-10*(c-1),10,50),cl(30-6*(g-1),6,30),r.lever?20:0]}
 function scoreOf(r){return parts(r).reduce((a,b)=>a+b,0)}
@@ -1201,7 +1206,7 @@ function finish(){
   if(liveNow())return;
   if(!S||S.done||!(callOf()?callDone():lsolved()))return;const res=store.get('res',{});
   const lc=S.lrev?4:Math.max(1,Math.min(3,S.lchecks));const cp=callOf()?callScore():0;
-  const rec={v:8,cp,crow:callOf()?(S.cpicks||[]).map(x=>x===callOf().ans?'🟩':'⬜').join(''):'',checks:1,st1:S.r1?S.r1.st:[],won:S.guesses[S.guesses.length-1]==='ok',guesses:S.guesses.length,lc,lrows:S.lrows,lever:lc===1,rows:S.rows,g:S.guesses,daily:!!S.daily&&graceOk(S.i)};
+  const rec={v:8,cp,crow:callOf()?(S.cpicks||[]).map(x=>x===callOf().ans?'🟩':'⬜').join('')+(S.sk3?'⏭':''):'',checks:Math.max(1,S.checks||1),st1:S.r1?S.r1.st:[],won:S.guesses[S.guesses.length-1]==='ok',guesses:S.guesses.length,lc,lrows:S.lrows,lever:lc===1,rows:S.rows,g:S.guesses,daily:!!S.daily&&graceOk(S.i)};
   const msgs=[];
   if(!res[cur.id]){
     const prev=results().filter(x=>x.p.id!==cur.id),sc=scoreOf(rec);
@@ -1215,8 +1220,47 @@ function finish(){
   renderResult(cur,res[cur.id],true);
   msgs.forEach((m,k)=>later(()=>toast(m,1800),k*2000));
 }
+/* the share picture: 1080x1920 (story size). Everything sits between 17% and 73% of the height and clear of the right 15%, so app buttons never cover it */
+let shareFile=null,shareSeq=0;
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+async function shareCard(p,r){
+  try{if(document.fonts&&document.fonts.ready)await Promise.race([document.fonts.ready,new Promise(z=>setTimeout(z,1500))])}catch(e){}
+  const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');if(!g)return null;
+  const SER="'Young Serif','YS fallback',Georgia,serif",SAN="'Schibsted Grotesk','SG fallback',system-ui,-apple-system,'Segoe UI',sans-serif",EMO="'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
+  const sc=scoreOf(r),tk=tierOf(sc),nm=rankFor(sc).r[0],pt=parts(r),CX=500,L=110,RT=890;
+  g.fillStyle='#f6f4ee';g.fillRect(0,0,W,H);
+  g.fillStyle='#cfe6d4';g.fillRect(0,0,W,250);g.fillRect(0,H-330,W,330);
+  g.textAlign='center';g.textBaseline='alphabetic';
+  g.fillStyle='#121212';g.font=`64px ${SER}`;g.fillText('Dollar Trail',CX,400);
+  g.fillStyle='#6b6b6b';g.font=`700 30px ${SAN}`;g.fillText(`No. ${p.n}`.toUpperCase(),CX,452);   // no product or brand names on the picture
+  /* the title card, styled like the results screen */
+  const cx=L,cy=510,cw=RT-L,ch=400;g.save();
+  if(tk===0){g.translate(CX,cy+ch/2);g.rotate(-2.5*Math.PI/180);g.translate(-CX,-(cy+ch/2))}
+  rr(g,cx,cy,cw,ch,34);
+  if(tk===4){const gr=g.createLinearGradient(cx,cy,cx+cw,cy+ch);[['#9a7420',0],['#d9ac45',.22],['#f6e2a0',.4],['#d6a238',.56],['#a57c22',.76],['#e8c46c',1]].forEach(([k,o])=>gr.addColorStop(o,k));g.fillStyle=gr}
+  else g.fillStyle=['#ecebe6','#ffffff','#cfe6d4','#1e3527'][tk];
+  g.fill();
+  if(tk===1){g.save();g.clip();g.strokeStyle='#ecebe6';g.lineWidth=2;for(let y=cy;y<cy+ch;y+=36){g.beginPath();g.moveTo(cx,y);g.lineTo(cx+cw,y);g.stroke()}for(let x=cx;x<cx+cw;x+=52){g.beginPath();g.moveTo(x,cy);g.lineTo(x,cy+ch);g.stroke()}g.restore()}
+  if(tk===0){g.setLineDash([18,12]);g.strokeStyle='#c4c3bc';g.lineWidth=5;g.stroke();g.setLineDash([]);g.strokeStyle='#9c9b94';g.lineWidth=3;g.beginPath();g.moveTo(cx+cw*.64,cy);[[-.045,.22],[.02,.29],[-.065,.48],[-.025,.57],[-.085,.73],[-.055,1]].forEach(([dx,dy])=>g.lineTo(cx+cw*(.64+dx),cy+ch*dy));g.stroke()}
+  else if(tk===1){g.strokeStyle='#cfcec8';g.lineWidth=3;g.stroke()}
+  else if(tk===2){g.strokeStyle='#367a49';g.lineWidth=5;g.stroke()}
+  else if(tk===3){rr(g,cx+12,cy+12,cw-24,ch-24,26);g.strokeStyle='rgba(214,162,56,.6)';g.lineWidth=3;g.stroke()}
+  const ink=['#7d7c76','#121212','#1e3527','#f3ecd9','#2b1f04'][tk];
+  g.fillStyle=tk===3?'#d6a238':ink;g.globalAlpha=tk===0?1:.8;g.font=`700 30px ${SAN}`;g.fillText((p.n-1===dayNo()?'TODAY’S TITLE':'MY TITLE'),CX,cy+80);g.globalAlpha=1;
+  g.fillStyle=ink;let fs=nm.length>12?92:116;g.font=`${fs}px ${SER}`;while(g.measureText(nm).width>cw-80&&fs>60){fs-=6;g.font=`${fs}px ${SER}`}g.fillText(nm,CX,cy+215);
+  g.font=`800 96px ${SAN}`;const s1=String(sc),w1=g.measureText(s1).width;g.font=`700 44px ${SAN}`;const w2=g.measureText('/100').width;
+  g.textAlign='left';g.font=`800 96px ${SAN}`;g.fillText(s1,CX-(w1+w2)/2,cy+340);g.font=`700 44px ${SAN}`;g.globalAlpha=.7;g.fillText('/100',CX-(w1+w2)/2+w1+6,cy+340);g.globalAlpha=1;
+  g.restore();
+  /* one row per step: squares and points */
+  const sq=x=>x==='ok'?'🟩':x==='hot'?'🟨':x==='skip'?'⏭':'⬜',rws=Array.isArray(r.rows)?r.rows.map(String):[];
+  const rows=[['Rank',rws[rws.length-1]||'',pt[0]],['Size',(Array.isArray(r.g)?r.g:[]).map(sq).join(''),pt[1]],[r.cp?'Call':'Lever',Number(r.v)>=8&&r.cp?String(r.crow||''):'',pt[2]]];
+  rows.forEach(([lab,sqs,n],k)=>{const y=1040+k*104;g.textAlign='left';g.fillStyle='#6b6b6b';g.font=`700 32px ${SAN}`;g.fillText(lab.toUpperCase(),L+10,y);
+    g.font=`52px ${EMO}`;g.fillText(sqs||'–',L+170,y+6);g.textAlign='right';g.fillStyle='#3a3a3a';g.font=`800 40px ${SAN}`;g.fillText('+'+n,RT-10,y)});
+  g.textAlign='center';g.fillStyle='#121212';g.font=`700 38px ${SAN}`;
+  const host=(SITE_URL||'').replace(/^https?:\/\//,'').replace(/\/$/,'');if(host)g.fillText(host,CX,1390);
+  return await new Promise(z=>{try{c.toBlob(b=>z(b),'image/png')}catch(e){z(null)}})}
 function shareText(p,r){
-  const sq=x=>x==='ok'?'🟩':x==='hot'?'🟨':'⬜';
+  const sq=x=>x==='ok'?'🟩':x==='hot'?'🟨':x==='skip'?'⏭':'⬜';
   const url=SITE_URL?'\n'+SITE_URL:'';
   const isCall=Number(r.v)>=8&&r.cp,last=isCall?String(r.crow||''):Number(r.v)>=6?(Array.isArray(r.lrows)?r.lrows.join(''):''):(r.lever?'🟩':'⬛');
   /* each act's last line is labelled, so the grid reads without a key */
@@ -1243,14 +1287,14 @@ function confetti(){const box=document.createElement('div');box.className='confe
 function renderResult(p,r,fresh){
   cur=p;const sc=scoreOf(r),tot=p.price,sk=streakNow();
   const tk=tierOf(sc),rk=rankFor(sc),nxt=rk.nx?`${rk.nx[1]-sc} ${rk.nx[1]-sc===1?'point':'points'} from ${rk.nx[0]}`:'You hold the top title';
-  const pt=parts(r),rws=Array.isArray(r.rows)?r.rows.map(String):[],gsq=(Array.isArray(r.g)?r.g:[]).map(x=>x==='ok'?'🟩':x==='hot'?'🟨':'⬜').join('');
+  const pt=parts(r),rws=Array.isArray(r.rows)?r.rows.map(String):[],gsq=(Array.isArray(r.g)?r.g:[]).map(x=>x==='ok'?'🟩':x==='hot'?'🟨':x==='skip'?'⏭':'⬜').join('');
   const csq=Number(r.v)>=8&&r.cp?String(r.crow||''):Array.isArray(r.lrows)&&r.lrows.length?r.lrows.join(''):(Number(r.v)>=6?'':(r.lever?'🟩':'⬛'));
   const brow=(l,sq,n)=>`<span class="bl">${l}</span><span class="bs">${sq||'–'}</span><span class="bp">+${n}</span>`;
-  const bd=`<div class="tbd" role="img" aria-label="Rank ${pt[0]} points, Size ${pt[1]}, ${r.cp?'Call':'Lever'} ${pt[2]}">${brow('Rank',rws[0],pt[0])}${brow('Size',gsq,pt[1])}${brow(r.cp?'Call':'Lever',csq,pt[2])}</div>`;
+  const bd=`<div class="tbd" role="img" aria-label="Rank ${pt[0]} points, Size ${pt[1]}, ${r.cp?'Call':'Lever'} ${pt[2]}">${brow('Rank',(rws[rws.length-1]||'')+(rws.length>1&&rws[rws.length-1]!=='⏭'?` <small>${rws.length} checks</small>`:''),pt[0])}${brow('Size',gsq,pt[1])}${brow(r.cp?'Call':'Lever',csq,pt[2])}</div>`;
   $('resTop').innerHTML=`<div class="tier t${tk}${fresh?' fresh':''}" role="img" aria-label="Today's title: ${esc(rk.r[0])}. Score ${sc} out of 100."><div class="tcard"><span class="tkick">${p.n-1===dayNo()?'Today’s title':'Your title'}</span><span class="tname">${esc(rk.r[0])}</span><span class="tscore">${sc}<small>/100</small></span>${tk===0?TIER_CRACK:''}${tk===4?TIER_SPARK:''}</div></div>
     <div class="tline">${esc(praise(sc))}</div>${bd}<div class="tnext">${nxt}</div><div class="streak">${sk>0?`${sk}-day streak`:dayNo()<0?`Streaks start ${launchDay()}`:'Start a streak tomorrow'}</div>${fresh&&r.pb?'<div class="stamp">New personal best</div>':''}
     <p class="wow" id="wow"></p>
-    <div><button class="pill" id="copy">Share</button></div>
+    <div><button class="pill" id="copy">Share</button></div><button type="button" class="savepic" id="savePic">Save picture</button>
     ${dayNo()>=0&&(!PREVIEW_ON()||p.n-1===todayIdx())?`<div class="next">Next one in <b id="cd"></b></div>`:''}${p.n-1===dayNo()&&teaseFor(dayNo())?`<div class="tease">Tomorrow: ${esc(teaseFor(dayNo()))}.</div>`:''}`;
   $('wow').textContent=p.wow||'';
   const pct=v=>(Math.max(0,Number(v)||0)/tot*100).toFixed(2);
@@ -1275,8 +1319,14 @@ function renderResult(p,r,fresh){
   $('receipt').querySelectorAll('.line>button').forEach(b=>b.onclick=()=>{const l=b.parentNode;const o=l.classList.toggle('open');b.setAttribute('aria-expanded',o);play('tap')});
   $('argue').onclick=()=>openSheet('sArgue');
   const txt=shareText(p,r);
-  $('copy').onclick=async()=>{play('tap');if(navigator.share&&mq('(pointer:coarse)')){try{await navigator.share({text:txt});return}catch(e){if(e&&e.name==='AbortError')return}}
-    if(await copyText(txt))toast('Copied results to clipboard');else toast('Couldn’t copy. Try again.')};
+  shareFile=null;const seq=++shareSeq;shareCard(p,r).then(b=>{if(b&&seq===shareSeq)try{shareFile=new File([b],`dollar-trail-${p.n}.png`,{type:'image/png'})}catch(e){}}).catch(()=>{});
+  $('copy').onclick=async()=>{play('tap');
+    if(navigator.share){const f=shareFile,withPic=!!(f&&navigator.canShare&&navigator.canShare({files:[f]}));
+      try{await navigator.share(withPic?{files:[f],text:txt}:{text:txt});return}catch(e){if(e&&e.name==='AbortError')return}}
+    if(await copyText(txt))toast('Copied. Paste it anywhere.');else toast('Couldn’t copy. Try again.')};
+  $('savePic').onclick=async()=>{play('tap');let f=shareFile;if(!f){const b=await shareCard(p,r);if(b)f=new File([b],`dollar-trail-${p.n}.png`,{type:'image/png'})}
+    if(!f){toast('Couldn’t make the picture. Try again.');return}
+    const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Picture saved')};
   $('argueQ').textContent=`#${p.n}: ${p.item}, ${money(p.price,p.cur)}. Which slice looks wrong?`;
   show('vRes');resDay=dayNo();clearInterval(cdT);countdown();cdT=setInterval(countdown,1000);
   rcFresh=!!fresh;rcPlayed=false;
