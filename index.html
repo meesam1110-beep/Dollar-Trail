@@ -61,7 +61,7 @@ a{color:inherit}
 .cdrow{display:flex;align-items:flex-start;gap:6px;margin-top:12px}
 .cdgrp{display:flex;flex-direction:column;align-items:center}
 .cdgrp .dg{display:flex;gap:3px}
-.cdgrp small{margin-top:7px;font:600 10px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.cdgrp small{margin-top:7px;font:600 10px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:#4f5a52}
 .cdsep{font:800 30px/60px var(--sans);color:#1e3527;opacity:.55;width:8px;text-align:center}
 .flap{--h:60px;position:relative;width:40px;height:var(--h);perspective:240px;font:800 40px/var(--h) var(--sans);font-variant-numeric:tabular-nums;color:#f3ecd9;border-radius:7px;box-shadow:0 3px 0 #0f1d15,0 6px 14px -6px rgba(0,0,0,.45)}
 .flap .h{position:absolute;left:0;right:0;height:50%;overflow:hidden;background:#24402f;backface-visibility:hidden}
@@ -212,7 +212,7 @@ a{color:inherit}
 /* size it */
 .pad{position:sticky;bottom:0;z-index:5;background:var(--bg);padding:2px 0 calc(8px + env(safe-area-inset-bottom))}
 .display{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;margin:0 auto;font:800 42px/1 var(--sans);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.display.empty{color:#b9b9b3}
+.display.empty{color:#8a8a84}
 .display.shake{animation:shake .5s}
 .dots{display:flex;justify-content:center;gap:6px;margin:2px 0 6px}
 .dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
@@ -981,7 +981,7 @@ function reveal1(anim){const R1=S.r1,n=R1.o.length,at={};R1.o.forEach((x,pos)=>a
   tiles.forEach((t,pos)=>{const o=at[pos]||{s:'miss',was:pos},m=t.querySelector('.m'),it=cur.slices[pos],sk=o.s==='skip';
     t.classList.remove('ok');t.classList.add('done','r-'+(sk?'miss':o.s));
     if(m){m.className='m'+(o.s==='ok'?'':' was');m.textContent=o.s==='ok'?'✓':sk?'':`You: ${o.was+1}`}
-    t.setAttribute('aria-label',`${it.who}, spot ${pos+1}. ${o.s==='ok'?'You had it right.':`You had it in spot ${o.was+1}.`}`);
+    t.setAttribute('aria-label',`${it.who}${it.label?', '+it.label:''}, spot ${pos+1}. ${o.s==='ok'?'You had it right.':`You had it in spot ${o.was+1}.`}`);
     if(anim&&old[pos]!=null){const dy=old[pos]-t.getBoundingClientRect().top;if(Math.abs(dy)>1){t.style.transition='none';t.style.transform=`translateY(${dy}px)`;t.classList.add('mover')}}});
   sub1();updCheck();
   if(!anim)return;
