@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#cfe6d4">
+<style>
+#ldr{position:fixed;inset:0;z-index:200;background:#cfe6d4;display:grid;place-items:center;animation:ldrGone .01s 15s forwards}
+#ldr .in{display:grid;justify-items:center;gap:18px;opacity:0;animation:ldrIn .22s ease-out .3s forwards}
+#ldr .ldlogo{width:68px;height:68px;animation:ldrBob .9s ease-in-out infinite alternate}
+#ldr .bar{width:120px;height:4px;border-radius:4px;background:rgba(30,53,39,.15);overflow:hidden;position:relative}
+#ldr .bar::after{content:'';position:absolute;inset:0;width:40%;border-radius:4px;background:#1e3527;animation:ldrRun 1s cubic-bezier(.65,0,.35,1) infinite}
+#ldr.out{opacity:0;transition:opacity .18s ease-out;pointer-events:none}
+@keyframes ldrIn{to{opacity:1}}
+@keyframes ldrBob{from{transform:translateY(0) rotate(0)}to{transform:translateY(-6px) rotate(-6deg)}}
+@keyframes ldrRun{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+@keyframes ldrGone{to{visibility:hidden;pointer-events:none}}
+@media (prefers-reduced-motion:reduce){#ldr .ldlogo,#ldr .bar::after{animation:none}}
+</style>
+<noscript><style>#ldr{display:none}</style></noscript>
+
 <meta name="color-scheme" content="light">
 <title>Dollar Trail</title>
 <meta name="description" content="A daily game about where your money goes. Rank who gets paid, size a slice, stack the levers. About 3 minutes.">
@@ -476,6 +491,7 @@ body.locked{overflow:hidden}
 </style>
 </head>
 <body>
+<div id="ldr" aria-hidden="true"><div class="in"><svg class="ldlogo" viewBox="68 68 376 376" aria-hidden="true"><g transform="translate(0.5 0.5)"><defs><clipPath id="ldmark0"><rect x="90" y="110.00" width="332" height="134.32"/></clipPath><clipPath id="ldmark1"><rect x="90" y="244.32" width="332" height="93.44"/></clipPath><clipPath id="ldmark2"><rect x="90" y="337.76" width="332" height="64.24"/></clipPath></defs><g transform="rotate(-30 256 256) translate(-16 -24)"><g clip-path="url(#ldmark0)"><circle cx="256" cy="256" r="146" fill="#1e3527"/></g></g><g transform="rotate(-30 256 256) translate(0 0)"><g clip-path="url(#ldmark1)"><circle cx="256" cy="256" r="146" fill="#367a49"/></g></g><g transform="rotate(-30 256 256) translate(16 24)"><g clip-path="url(#ldmark2)"><circle cx="256" cy="256" r="146" fill="#d6a238"/></g></g></g></svg><i class="bar"></i></div></div>
 <main id="wrap">
 <!-- START -->
 <section class="view on" id="vHome" aria-labelledby="homeH">
@@ -671,7 +687,7 @@ body.locked{overflow:hidden}
 <script>
 /* if anything breaks, say so in plain words instead of leaving a blank or frozen screen */
 window.__dtBoot=false;
-(function(){var shown=false;function say(){if(shown)return;shown=true;try{
+(function(){var shown=false;function say(){if(shown)return;shown=true;try{var L=document.getElementById('ldr');if(L)L.remove();
   if(!window.__dtBoot){var l=document.getElementById('homeLede');if(l)l.textContent='Something went wrong loading Dollar Trail. Refresh the page to try again.';['start','pastBtn'].forEach(function(i){var b=document.getElementById(i);if(b)b.hidden=true})}
   else{var t=document.getElementById('toast');if(t){t.textContent='Something went wrong. Refresh the page to keep playing.';t.classList.add('on');setTimeout(function(){t.classList.remove('on')},4000)}}
 }catch(e){}}
@@ -1481,6 +1497,11 @@ $('argueCopy').onclick=async()=>{const t=$('argueT').value.trim();if(!t){toast('
 function drawHelpEx(){const q=P.find(x=>x.id==='D3')||P[P.length-1],E=$('helpEx');if(!q||!E||!Array.isArray(q.slices)||q.slices.length<5){if(E)E.hidden=true;return}
   E.innerHTML=[[0,'o'],[2,'y'],[4,'']].map(([k,c],i)=>`<div${c?` class="${c}"`:''}><span>${i+1}</span>${esc(q.slices[k].who)}</div>`).join('')}
 drawHelpEx();drawSnd();renderHome();booted=true;window.__dtBoot=true;
+(()=>{const L=document.getElementById('ldr');if(L){L.classList.add('out');setTimeout(()=>L.remove(),220)}})();
+/* offline: the service worker only answers when the network can't, with a branded offline page; the game itself is never cached */
+try{if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}catch(e){}
+addEventListener('offline',()=>toast('You’re offline. Your game is saved here.',3600));
+addEventListener('online',()=>toast('Back online',1600));
 })();
 </script>
 </body>
