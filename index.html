@@ -498,6 +498,7 @@ body.locked{overflow:hidden}
 .toast{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;padding:12px 16px;border-radius:4px;background:var(--ink);color:#fff;font:700 14px var(--sans);opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.nw{display:inline-block}
 </style>
 </head>
 <body>
@@ -514,7 +515,7 @@ body.locked{overflow:hidden}
       <p class="cdwhen" id="cdWhen"></p>
       <div class="cdtease" id="cdTease"></div>
     </div>
-    <p class="lede" id="homeLede">Where your money goes. One price a day.</p>
+    <p class="lede" id="homeLede"><span class="nw">Where your money goes.</span> <span class="nw">One price a day.</span></p>
     <button class="pill" id="start">Play</button>
     <button class="textbtn" id="pastBtn">Play past days</button>
     <div class="meta" id="homeMeta"></div>
@@ -1402,25 +1403,27 @@ function drawCd(anim){const row=$('cdRow');let s=launchIn();const d=Math.floor(s
   return s}
 function tickCd(){if(!$('vHome').classList.contains('on')){clearInterval(hcT);return}const s=drawCd(true);
   if(s<=0){clearInterval(hcT);$('cdHome').classList.add('live');$('cdKick').textContent='Day 1 is live';play('ching');setTimeout(()=>{try{location.reload()}catch(e){renderHome()}},1400)}}
+const DEFLEDE='Where your money goes. One price a day.';
+function setLede(t){const l=$('homeLede');if(t===DEFLEDE)l.innerHTML='<span class="nw">Where your money goes.</span> <span class="nw">One price a day.</span>';else l.textContent=t}
 function renderHome(){
   goLive();const res=store.get('res',{});homeDay=dayNo();const pre=homeDay<0;
   const spl=document.querySelector('#vHome .splash');spl.classList.toggle('pre',pre);$('cdHome').hidden=!pre;clearInterval(hcT);
   if(pre){const q=P[0];drawCd(false);hcT=setInterval(tickCd,1000);
-    const dd=launch();$('cdWhen').textContent=`${dd.toLocaleDateString('en-CA',{weekday:'long',month:'long',day:'numeric'})} at midnight`;
-    $('cdTease').innerHTML=`<span class="mys" aria-hidden="true">${ICONS[q.id]||''}<b>?</b></span><span>Day 1: ${esc(TEASE[q.cat]||'an everyday price')}<small>Guess where every dollar goes.</small></span>`;
-    $('homeLede').textContent='Where your money goes. One price a day.';$('start').hidden=true;$('pastBtn').hidden=true;
+    const dd=launch(),eve=new Date(dd.getTime()-1);const now0=new Date();$('cdWhen').textContent=(eve.toDateString()===now0.toDateString())?'Tonight at midnight':`At midnight on ${eve.toLocaleDateString('en-CA',{weekday:'long',month:'long',day:'numeric'})}`;
+    $('cdTease').innerHTML='';$('cdTease').hidden=true;
+    setLede(DEFLEDE);$('start').hidden=true;$('pastBtn').hidden=true;
     $('homeMeta').innerHTML='';return}
   $('pastBtn').textContent='Play past days';$('pastBtn').hidden=false;
   if(outOfDays()){$('homeLede').textContent='Season 1 is done. New puzzles are coming soon. Until then, replay any day you missed.';$('start').hidden=true;$('homeMeta').innerHTML=''}
   else{const t=todayIdx(),p=P[t];$('start').hidden=false;const done=res[p.id],prog=store.get('prog:'+p.id,null);
-    let lede='Where your money goes. One price a day.';
+    let lede=DEFLEDE;
     if(done&&pre)lede=`You scored ${scoreOf(done)}. The daily game starts ${launchDay()}.`;
     else if(done){const tz=teaseFor(t);lede=tz?`You scored ${scoreOf(done)} today. Tomorrow: ${tz}.`:`You scored ${scoreOf(done)} today. See your receipt?`}
     else if(prog)lede='You’re partway through today’s puzzle.';
     else{const sk=streakNow(),y=t-1;
       if(sk>0)lede=`Keep your ${sk}-day streak going.`;
       else if(y>=0&&!res[P[y].id]&&shields()>0&&y-1>=0&&counts(res[P[y-1].id]))lede='You missed yesterday. A shield can save your streak.'}
-    $('homeLede').textContent=lede;
+    setLede(lede);
     $('start').textContent=done?'See results':prog?'Continue':'Play';
     const dd=launch();dd.setDate(dd.getDate()+t);
     $('homeMeta').innerHTML=pre?`Sneak peek<span>No. 1 goes live ${esc(dd.toLocaleDateString('en-CA',{weekday:'long',month:'long',day:'numeric'}))}</span>`:`${esc(dd.toLocaleDateString('en-CA',{weekday:'long',month:'long',day:'numeric'}))}<span>No. ${esc(no(p))}</span>`}
