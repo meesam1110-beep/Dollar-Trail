@@ -812,7 +812,8 @@ function focusEl(id,scroll){const h=$(id);if(!h)return;try{h.focus({preventScrol
 /* state */
 let cur=null,S=null;
 function tieAcc(n,isTie){const acc=[...Array(n)].map((_,i)=>new Set([i]));for(let i=1;i<n;i++)if(isTie(i)){acc[i].add(i-1);acc[i-1].add(i)}return acc}
-function accepted(p){return tieAcc(p.slices.length,i=>!!p.slices[i].tie)}
+/* green means the exact spot: a near-tie never counts either way, or the tile would move after it was marked right */
+function accepted(p){return tieAcc(p.slices.length,()=>false)}
 const pc=lv=>Number(lv&&lv.profit_change)||0;
 function leverRank(p){return p.lever.map((_,k)=>k).sort((a,b)=>pc(p.lever[b])-pc(p.lever[a])||a-b)}
 function leverAcc(p,R){return tieAcc(R.length,i=>{const a=p.lever[R[i-1]],b=p.lever[R[i]];return !!b.tie||Math.abs(pc(a)-pc(b))<.01})}
@@ -831,6 +832,7 @@ function startPuzzle(i,opt){
   if(prog&&typeof prog==='object'&&Number(prog.v)>=8&&isPerm(prog.order,n)){
     const v6=Number(prog.v)>=6,arr=(a,d)=>Array.isArray(a)?a:d;
     S=Object.assign(base,{order:prog.order.map(Number),lock:arr(prog.lock,[]).length===n?prog.lock.map(Boolean):prog.order.map(()=>false),checks:Number(prog.checks)||0,rows:arr(prog.rows,[]),near:new Set(arr(prog.near,[])),dirty:prog.dirty!==false,act:[1,2,3].includes(prog.act)?prog.act:1,r1:prog.r1&&isPerm(prog.r1.o,n)&&Array.isArray(prog.r1.st)&&prog.r1.st.length===n?{o:prog.r1.o.map(Number),st:prog.r1.st.map(String)}:null,a2:!!prog.a2,daily:!!prog.daily&&graceOk(i),saved:!!prog.saved,a3:prog.a3!==false});
+    if(S.act===1&&!S.r1)S.lock=S.lock.map((l,pos)=>l&&acc[pos].has(S.order[pos]));   // unlock a near-tie locked by an older version
     if(S.act>=2&&!S.r1)S.act=1;
     if(v6&&S.act>=2){S.guesses=arr(prog.guesses,[]);S.glog=arr(prog.glog,[]);S.lo=isFinite(prog.lo)?Number(prog.lo):0;S.hi=isFinite(prog.hi)&&prog.hi!==null?Number(prog.hi):cur.price;S.hints=Number(prog.hints)||0}
     else{if(S.act>=2)S.act=2;S.guesses=[];S.glog=[];S.lo=0;S.hi=cur.price;S.hints=0}
@@ -1335,7 +1337,7 @@ function renderResult(p,r,fresh){
   const share=v=>{const x=Math.max(0,Number(v)||0)/tot*100;return x>0&&x<1?'<1%':Math.round(x)+'%'};
   const lines=p.slices.map((s,k)=>{const u=safeUrl(s.url);const src=u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer nofollow">${esc(s.src||'Source')}</a>`:esc(s.src||'Our own reasoning, no single source');
     const lo=Number(s.lo),hi=Number(s.hi),rg=isFinite(lo)&&isFinite(hi)&&s.lo!=null&&s.hi!=null&&Math.abs(hi-lo)>=.005?` Range ${money(lo,p.cur)} to ${money(hi,p.cur)}.`:'';
-    const tie=s.tie&&k>0?` Close to ${esc(whoLower(String(p.slices[k-1].who||'')))}: either order counts.`:'';
+    const tie=s.tie&&k>0?` Close to ${esc(whoLower(String(p.slices[k-1].who||'')))}, so this one is a close call.`:'';
     return `<div class="line"><button aria-expanded="false"><i class="sw" style="background:${COLORS[k]}" aria-hidden="true"></i><span class="nm">${esc(s.who)}<small>${esc(s.label)}</small></span><span class="amt"><span class="num" data-v="${Number(s.amt)||0}">${money(s.amt,p.cur)}</span><small><span class="sr">estimated share of price </span>${share(s.amt)}</small></span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
     <div class="more"><p>${esc(s.logic)}</p><p><span class="conf ${confOf(s.conf)}">${confOf(s.conf)[0].toUpperCase()+confOf(s.conf).slice(1)} confidence.</span>${rg}${tie}</p><p class="src">Source: ${src}</p></div></div>`}).join('');
   const rest=p.rest>0?`<div class="rest"><span>Everyone else: bills and other costs</span><span>${money(p.rest,p.cur)}</span></div>`:'';
