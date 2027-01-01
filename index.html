@@ -1299,13 +1299,9 @@ async function shareCard(p,r){
   const host=(SITE_URL||'').replace(/^https?:\/\//,'').replace(/\/$/,'');if(host)g.fillText(host,CX,1390);
   return await new Promise(z=>{try{c.toBlob(b=>z(b),'image/png')}catch(e){z(null)}})}
 function shareText(p,r){
-  const sq=x=>x==='ok'?'🟩':x==='hot'?'🟨':x==='skip'?'⏭':'⬜';
-  const url=SITE_URL?'\n'+SITE_URL:'';
-  const isCall=Number(r.v)>=8&&r.cp,last=isCall?String(r.crow||''):Number(r.v)>=6?(Array.isArray(r.lrows)?r.lrows.join(''):''):(r.lever?'🟩':'⬛');
-  /* each act's last line is labelled, so the grid reads without a key */
-  const rows=(Array.isArray(r.rows)?r.rows:[]).map(String),lab=(s,l)=>s?`${s} ${l}`:l;
-  const rank=rows.length?rows.slice(0,-1).concat(lab(rows[rows.length-1],'Rank')).join('\n'):'Rank';
-  const sc=scoreOf(r);return `Dollar Trail #${p.n}: ${sc}/100\n${TIER_EMOJI[tierOf(sc)]} ${rankFor(sc).r[0]}\n${rank}\n${lab((Array.isArray(r.g)?r.g:[]).map(sq).join(''),'Size')}\n${lab(last,isCall?'Call':'Lever')}${url}`;
+  /* one plain line and the link; the picture card carries the details */
+  const sc=scoreOf(r),url=SITE_URL?'\n'+String(SITE_URL).replace(/\/$/,''):'';
+  return `Dollar Trail #${p.n}: ${rankFor(sc).r[0]}, ${sc}/100${url}`;
 }
 async function copyText(t){
   try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(t);return true}}catch(e){}
