@@ -21,6 +21,16 @@
 
 <meta name="color-scheme" content="light">
 <title>Dollar Trail</title>
+<script>
+/* Google Analytics: live site only. Ad features off. No cookie where consent is required. */
+(()=>{const ID='G-2P704MKHG0';if(!/^G-[A-Z0-9]{6,}$/.test(ID)||!/^(www\.)?playdollartrail\.com$/.test(location.hostname))return;
+window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};
+const off={ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'};
+gtag('consent','default',{...off,analytics_storage:'granted'});
+gtag('consent','default',{...off,analytics_storage:'denied',region:['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH','CA-QC']});
+gtag('js',new Date());gtag('config',ID,{allow_google_signals:false,allow_ad_personalization_signals:false});
+addEventListener('load',()=>{const j=document.createElement('script');j.async=true;j.src='https://www.googletagmanager.com/gtag/js?id='+ID;document.head.appendChild(j)})})();
+</script>
 <meta name="description" content="A daily game about where your money goes. Rank who gets paid, size a slice, stack the levers. About 3 minutes.">
 <!-- launch: og:url and og:image must be absolute and match SITE_URL in the script below; upload og.png next to index.html -->
 <meta property="og:title" content="Dollar Trail">
@@ -657,12 +667,13 @@ body.locked{overflow:hidden}
 <div class="sheet" id="sPrivacy" role="dialog" aria-modal="true" aria-labelledby="hPrivacy"><div class="in">
   <button class="ic x" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
   <h3 id="hPrivacy">Privacy</h3>
-  <p>Dollar Trail has no accounts, no ads, no analytics and no cookies.</p>
-  <p>Your streak, scores, streak shields and sound setting are saved in your browser's local storage. They never leave your device, and clearing your browser data removes them.</p>
+  <p>Dollar Trail has no accounts and no ads.</p>
+  <p>We use Google Analytics to count visits, games started, games finished and shares. It sets a cookie so it can tell a new visitor from a returning one, and it gets basic details like your browser, rough location and the score you finished with. It never gets your name. Ad features are off, and in the EU, UK, Switzerland and Quebec the cookie is off.</p>
+  <p>Your streak, scores, streak shields and sound setting are saved in your browser's local storage, and clearing your browser data removes them.</p>
   <p>The fonts load from Google Fonts, which receives your IP address, like any web request. The web host keeps standard server logs (IP address, browser, time) for security.</p>
-  <p>Your result only leaves your device if you tap Share. It holds your score, not your name. A number you dispute stays on your device unless you choose to send it.</p>
-  <p>Dollar Trail is meant for people 13 and older and doesn't knowingly collect anything from anyone.</p>
-  <p>Last updated December 25, 2026.</p>
+  <p>If you tap Share, the result you send holds your score, not your name. A number you dispute stays on your device unless you choose to send it.</p>
+  <p>Dollar Trail is meant for people 13 and older and doesn't knowingly collect personal details from anyone.</p>
+  <p>Last updated December 31, 2026.</p>
 </div></div>
 <div class="sheet" id="sTerms" role="dialog" aria-modal="true" aria-labelledby="hTerms"><div class="in">
   <button class="ic x" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
@@ -1218,6 +1229,8 @@ function tierOf(s){let k=0;RANKS.forEach((x,i)=>{if(s>=x[1])k=i});return k}
 function dailyDays(){const res=store.get('res',{});return Object.values(res).filter(counts).length}
 function streakNow(){const res=store.get('res',{});const t=todayIdx();let n=0;for(let i=t;i>=0;i--){const r=res[P[i].id];if(counts(r))n++;else if(i===t)continue;else break}return n}
 function rankFor(score){let r=RANKS[0],nx=RANKS[1];RANKS.forEach((x,k)=>{if(score>=x[1]){r=x;nx=RANKS[k+1]||null}});return{r,nx}}
+/* visitor counts. Only runs on the live site, never stops the game if it's blocked or offline */
+function track(n,o){try{if(typeof window.gtag==='function')window.gtag('event',n,o||{})}catch(e){}}
 function finish(){
   if(liveNow())return;
   if(!S||S.done||!(callOf()?callDone():lsolved()))return;const res=store.get('res',{});
@@ -1230,6 +1243,7 @@ function finish(){
     const n=shields();rec.saved=!!S.saved&&!rec.daily&&n>0;
     if(rec.saved){store.set('shields',n-1);msgs.push('Streak saved')}
     res[cur.id]=rec;store.set('res',res);
+    track('game_finish',{day:cur.n,item:cur.item,score:sc,daily:rec.daily?'yes':'no',returning:prev.length?'yes':'no',days_played:prev.length+1});
     if(rec.daily){const sk=streakNow(),m=shields();if(sk>0&&sk%7===0&&m<MAXSH){store.set('shields',m+1);rec.shieldEarned=true;res[cur.id]=rec;store.set('res',res);msgs.push(`Streak shield earned. You have ${m+1}.`)}}
   }
   S.done=true;store.del('prog:'+cur.id);
@@ -1336,7 +1350,7 @@ function renderResult(p,r,fresh){
   $('argue').onclick=()=>openSheet('sArgue');
   const txt=shareText(p,r);
   shareFile=null;const seq=++shareSeq;shareCard(p,r).then(b=>{if(b&&seq===shareSeq)try{shareFile=new File([b],`dollar-trail-${p.n}.png`,{type:'image/png'})}catch(e){}}).catch(()=>{});
-  $('copy').onclick=async()=>{play('tap');
+  $('copy').onclick=async()=>{play('tap');track('share_tap',{day:p.n});
     if(navigator.share){const f=shareFile,withPic=!!(f&&navigator.canShare&&navigator.canShare({files:[f]}));
       try{await navigator.share(withPic?{files:[f],text:txt}:{text:txt});return}catch(e){if(e&&e.name==='AbortError')return}}
     if(await copyText(txt))toast('Copied. Paste it anywhere.');else toast('Couldn’t copy. Try again.')};
@@ -1472,7 +1486,7 @@ function openStats(){
 }
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-stats]');if(b){play('tap');openStats()}});
 
-$('start').onclick=()=>{ctx();play('tap');fromArchive=false;const t=todayIdx(),res=store.get('res',{});res[P[t].id]?renderResult(P[t],res[P[t].id],false):startPuzzle(t)};
+$('start').onclick=()=>{ctx();play('tap');fromArchive=false;const t=todayIdx(),res=store.get('res',{});res[P[t].id]?renderResult(P[t],res[P[t].id],false):(track('game_start',{day:P[t].n}),startPuzzle(t))};
 $('pastBtn').onclick=openPast;
 function goHome(){play('tap');clearInterval(cdT);renderHome();show('vHome')}
 $('back').onclick=goHome;$('back2').onclick=goHome;
@@ -1497,6 +1511,7 @@ $('argueCopy').onclick=async()=>{const t=$('argueT').value.trim();if(!t){toast('
 function drawHelpEx(){const q=P.find(x=>x.id==='D3')||P[P.length-1],E=$('helpEx');if(!q||!E||!Array.isArray(q.slices)||q.slices.length<5){if(E)E.hidden=true;return}
   E.innerHTML=[[0,'o'],[2,'y'],[4,'']].map(([k,c],i)=>`<div${c?` class="${c}"`:''}><span>${i+1}</span>${esc(q.slices[k].who)}</div>`).join('')}
 drawHelpEx();drawSnd();renderHome();booted=true;window.__dtBoot=true;
+if(dayNo()>=0&&dailyDays()>0)track('returning_visit',{days_played:dailyDays()});
 (()=>{const L=document.getElementById('ldr');if(L){L.classList.add('out');setTimeout(()=>L.remove(),220)}})();
 /* offline: the service worker only answers when the network can't, with a branded offline page; the game itself is never cached */
 try{if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}catch(e){}
